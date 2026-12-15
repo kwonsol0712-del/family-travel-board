@@ -1062,11 +1062,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <section id="tab-map" class="panel active">
     <div class="filter-strip" id="mapFilterStrip">
       <button class="chip active" data-filter="all">전체 38</button>
-      <button class="chip" data-filter="warm">☀️ 따뜻한 곳</button>
-      <button class="chip" data-filter="live">📺 LIVE 가능</button>
-      <button class="chip" data-filter="top10">🏆 인기 TOP 10</button>
-      <button class="chip" data-filter="short">⏱️ 2.5h 이내</button>
-      <button class="chip" data-filter="theme">🎢 테마파크</button>
       <select class="chip region-select" id="mapRegionSelect" aria-label="지역 선택">
         <option value="">🌍 지역 ▾</option>
         <option value="jp">🇯🇵 일본</option>
@@ -1074,6 +1069,19 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <option value="sea">🌴 동남아·괌</option>
         <option value="eu">🌍 유라시아·인도</option>
       </select>
+      <button class="chip" data-filter="top10">🏆 인기 TOP 10</button>
+      <select class="chip time-select" id="mapTimeSelect" aria-label="비행시간 선택">
+        <option value="">⏱️ 비행시간 ▾</option>
+        <option value="t1">⏱️ ~1시간대 (1.5h)</option>
+        <option value="t2">⏱️ 2시간 이내</option>
+        <option value="t3">⏱️ 3시간 이내</option>
+        <option value="t4">⏱️ 4시간 이내</option>
+        <option value="t5">⏱️ 5시간 이내</option>
+        <option value="t6">⏱️ 6시간 이상</option>
+      </select>
+      <button class="chip" data-filter="warm">☀️ 따뜻한 곳</button>
+      <button class="chip" data-filter="live">📺 LIVE 가능</button>
+      <button class="chip" data-filter="theme">🎢 테마파크</button>
       <button class="chip" data-filter="poke" style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;flex-shrink:0"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#1e293b" stroke-width="2"/><path d="M1.5 12a10.5 10.5 0 0 1 21 0z" fill="#ef4444" stroke="#1e293b" stroke-width="2"/><line x1="1.5" y1="12" x2="22.5" y2="12" stroke="#1e293b" stroke-width="2.2"/><circle cx="12" cy="12" r="3.4" fill="#fff" stroke="#1e293b" stroke-width="2"/></svg> 포켓몬</button>
       <button class="chip" data-filter="fav">❤️ 찜만</button>
     </div>
@@ -1141,13 +1149,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <section id="tab-board" class="panel">
     <div class="filter-strip" id="filterStrip">
       <button class="chip active" data-filter="all">전체 38</button>
-      <button class="chip" data-filter="fav">❤️ 찜만 보기</button>
-      <button class="chip" data-filter="warm">☀️ 따뜻한 곳</button>
-      <button class="chip" data-filter="live">📺 LIVE 가능</button>
-      <button class="chip" data-filter="top10">🏆 인기 TOP 10</button>
-      <button class="chip" data-filter="short">⏱️ 2시간 30분 이내</button>
-      <button class="chip" data-filter="theme">🎢 테마파크</button>
-      <button class="chip" data-filter="poke" style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;flex-shrink:0"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#1e293b" stroke-width="2"/><path d="M1.5 12a10.5 10.5 0 0 1 21 0z" fill="#ef4444" stroke="#1e293b" stroke-width="2"/><line x1="1.5" y1="12" x2="22.5" y2="12" stroke="#1e293b" stroke-width="2.2"/><circle cx="12" cy="12" r="3.4" fill="#fff" stroke="#1e293b" stroke-width="2"/></svg> 포켓몬</button>
       <select class="chip region-select" id="listRegionSelect" aria-label="지역 선택">
         <option value="">🌍 지역 ▾</option>
         <option value="jp">🇯🇵 일본</option>
@@ -1155,6 +1156,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <option value="sea">🌴 동남아·괌</option>
         <option value="eu">🌍 유라시아·인도</option>
       </select>
+      <button class="chip" data-filter="top10">🏆 인기 TOP 10</button>
+      <select class="chip time-select" id="listTimeSelect" aria-label="비행시간 선택">
+        <option value="">⏱️ 비행시간 ▾</option>
+        <option value="t1">⏱️ ~1시간대 (1.5h)</option>
+        <option value="t2">⏱️ 2시간 이내</option>
+        <option value="t3">⏱️ 3시간 이내</option>
+        <option value="t4">⏱️ 4시간 이내</option>
+        <option value="t5">⏱️ 5시간 이내</option>
+        <option value="t6">⏱️ 6시간 이상</option>
+      </select>
+      <button class="chip" data-filter="warm">☀️ 따뜻한 곳</button>
+      <button class="chip" data-filter="live">📺 LIVE 가능</button>
+      <button class="chip" data-filter="theme">🎢 테마파크</button>
+      <button class="chip" data-filter="poke" style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;flex-shrink:0"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#1e293b" stroke-width="2"/><path d="M1.5 12a10.5 10.5 0 0 1 21 0z" fill="#ef4444" stroke="#1e293b" stroke-width="2"/><line x1="1.5" y1="12" x2="22.5" y2="12" stroke="#1e293b" stroke-width="2.2"/><circle cx="12" cy="12" r="3.4" fill="#fff" stroke="#1e293b" stroke-width="2"/></svg> 포켓몬</button>
+      <button class="chip" data-filter="fav">❤️ 찜만 보기</button>
     </div>
     <div class="sort-row">
       <span id="countLabel">총 37개 여행지</span>
@@ -1506,6 +1522,12 @@ function matchFilter(d, f) {
   if (f === "live") return typeof LIVE_CAMS !== "undefined" && Boolean(LIVE_CAMS[d.id] && LIVE_CAMS[d.id].vid);
   if (f === "top10") return Boolean(d.top10);
   if (f === "short") return d.mins <= 150;
+  if (f === "t1") return d.mins <= 95;
+  if (f === "t2") return d.mins <= 120;
+  if (f === "t3") return d.mins <= 180;
+  if (f === "t4") return d.mins <= 240;
+  if (f === "t5") return d.mins <= 300;
+  if (f === "t6") return d.mins > 300;
   if (f === "theme") return d.theme;
   if (f === "poke") return Boolean(d.poke);
   if (f === "jp") return d.region === "jp";
@@ -2208,17 +2230,32 @@ document.querySelectorAll("#mapFilterStrip button.chip").forEach(ch => {
     document.querySelectorAll("#mapFilterStrip .chip").forEach(c => c.classList.toggle("active", c === ch));
     const rs = document.getElementById("mapRegionSelect");
     if (rs) { rs.value = ""; rs.classList.remove("active"); }
+    const ts = document.getElementById("mapTimeSelect");
+    if (ts) { ts.value = ""; ts.classList.remove("active"); }
     renderMap();
     fitMapToVisible();
   };
 });
 const mapRS = document.getElementById("mapRegionSelect");
+const mapTS = document.getElementById("mapTimeSelect");
 if (mapRS) {
   mapRS.onchange = () => {
     const v = mapRS.value;
     mapFilter = v || "all";
     document.querySelectorAll("#mapFilterStrip button.chip").forEach(c => c.classList.toggle("active", !v && c.dataset.filter === "all"));
     mapRS.classList.toggle("active", Boolean(v));
+    if (mapTS) { mapTS.value = ""; mapTS.classList.remove("active"); }
+    renderMap();
+    fitMapToVisible();
+  };
+}
+if (mapTS) {
+  mapTS.onchange = () => {
+    const v = mapTS.value;
+    mapFilter = v || "all";
+    document.querySelectorAll("#mapFilterStrip button.chip").forEach(c => c.classList.toggle("active", !v && c.dataset.filter === "all"));
+    mapTS.classList.toggle("active", Boolean(v));
+    if (mapRS) { mapRS.value = ""; mapRS.classList.remove("active"); }
     renderMap();
     fitMapToVisible();
   };
@@ -2229,16 +2266,30 @@ document.querySelectorAll("#filterStrip button.chip").forEach(ch => {
     document.querySelectorAll("#filterStrip .chip").forEach(c => c.classList.toggle("active", c === ch));
     const rs = document.getElementById("listRegionSelect");
     if (rs) { rs.value = ""; rs.classList.remove("active"); }
+    const ts = document.getElementById("listTimeSelect");
+    if (ts) { ts.value = ""; ts.classList.remove("active"); }
     renderBoard();
   };
 });
 const listRS = document.getElementById("listRegionSelect");
+const listTS = document.getElementById("listTimeSelect");
 if (listRS) {
   listRS.onchange = () => {
     const v = listRS.value;
     activeFilter = v || "all";
     document.querySelectorAll("#filterStrip button.chip").forEach(c => c.classList.toggle("active", !v && c.dataset.filter === "all"));
     listRS.classList.toggle("active", Boolean(v));
+    if (listTS) { listTS.value = ""; listTS.classList.remove("active"); }
+    renderBoard();
+  };
+}
+if (listTS) {
+  listTS.onchange = () => {
+    const v = listTS.value;
+    activeFilter = v || "all";
+    document.querySelectorAll("#filterStrip button.chip").forEach(c => c.classList.toggle("active", !v && c.dataset.filter === "all"));
+    listTS.classList.toggle("active", Boolean(v));
+    if (listRS) { listRS.value = ""; listRS.classList.remove("active"); }
     renderBoard();
   };
 }
