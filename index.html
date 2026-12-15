@@ -1060,8 +1060,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <section id="tab-map" class="panel active">
     <div class="filter-strip" id="mapFilterStrip">
       <button class="chip active" data-filter="all">전체 38</button>
-      <button class="chip" data-filter="water">🏊 1월 물놀이</button>
-      <button class="chip" data-filter="warm">☀️ 따뜻한 곳(20°C↑)</button>
+      <button class="chip" data-filter="warm">☀️ 따뜻한 곳</button>
+      <button class="chip" data-filter="live">📺 LIVE 가능</button>
       <button class="chip" data-filter="top10">🏆 인기 TOP 10</button>
       <button class="chip" data-filter="short">⏱️ 2.5h 이내</button>
       <button class="chip" data-filter="theme">🎢 테마파크</button>
@@ -1113,7 +1113,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         </svg>
       </div>
       <div class="map-legend">
-        <span style="color:var(--teal)">● 1월 물놀이</span>
+        <span style="color:var(--teal)">● 따뜻한 곳</span>
         <span style="color:var(--accent)">● 테마파크/중화권</span>
         <span style="color:var(--ink)">● 일본/관광</span>
         <span style="margin-left:auto;color:var(--ink-muted)">🕒 지도 표기=현지 시간</span>
@@ -1137,8 +1137,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="filter-strip" id="filterStrip">
       <button class="chip active" data-filter="all">전체 38</button>
       <button class="chip" data-filter="fav">❤️ 찜만 보기</button>
-      <button class="chip" data-filter="water">🏊 1월 물놀이</button>
-      <button class="chip" data-filter="warm">☀️ 따뜻한 곳(20°C↑)</button>
+      <button class="chip" data-filter="warm">☀️ 따뜻한 곳</button>
+      <button class="chip" data-filter="live">📺 LIVE 가능</button>
       <button class="chip" data-filter="top10">🏆 인기 TOP 10</button>
       <button class="chip" data-filter="short">⏱️ 2시간 30분 이내</button>
       <button class="chip" data-filter="theme">🎢 테마파크</button>
@@ -1495,8 +1495,8 @@ function updateFavCounter() {
 }
 function matchFilter(d, f) {
   if (f === "fav") return isFav(d.id);
-  if (f === "water") return d.water === "water" || d.id === "mfm";
-  if (f === "warm") return d.water === "water" || d.id === "dad" || d.id === "oka";
+  if (f === "warm") return d.water === "water" || d.id === "dad" || d.id === "oka" || d.id === "mfm";
+  if (f === "live") return typeof LIVE_CAMS !== "undefined" && Boolean(LIVE_CAMS[d.id] && LIVE_CAMS[d.id].vid);
   if (f === "top10") return Boolean(d.top10);
   if (f === "short") return d.mins <= 150;
   if (f === "theme") return d.theme;
