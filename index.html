@@ -106,6 +106,8 @@
     border-radius: 999px; cursor: pointer;
   }
   .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  select.chip { appearance: none; -webkit-appearance: none; padding-right: 12px; }
+  select.chip option { background: var(--surface); color: var(--ink); }
 
   /* Interactive Map */
   .map-box {
@@ -1065,10 +1067,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <button class="chip" data-filter="top10">🏆 인기 TOP 10</button>
       <button class="chip" data-filter="short">⏱️ 2.5h 이내</button>
       <button class="chip" data-filter="theme">🎢 테마파크</button>
-      <button class="chip" data-filter="jp">🇯🇵 일본</button>
-      <button class="chip" data-filter="cn">🇨🇳 중국·중화권</button>
-      <button class="chip" data-filter="sea">🌴 동남아·괌</button>
-      <button class="chip" data-filter="eu">🌍 유라시아·인도</button>
+      <select class="chip region-select" id="mapRegionSelect" aria-label="지역 선택">
+        <option value="">🌍 지역 ▾</option>
+        <option value="jp">🇯🇵 일본</option>
+        <option value="cn">🇨🇳 중국·중화권</option>
+        <option value="sea">🌴 동남아·괌</option>
+        <option value="eu">🌍 유라시아·인도</option>
+      </select>
       <button class="chip" data-filter="poke" style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;flex-shrink:0"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#1e293b" stroke-width="2"/><path d="M1.5 12a10.5 10.5 0 0 1 21 0z" fill="#ef4444" stroke="#1e293b" stroke-width="2"/><line x1="1.5" y1="12" x2="22.5" y2="12" stroke="#1e293b" stroke-width="2.2"/><circle cx="12" cy="12" r="3.4" fill="#fff" stroke="#1e293b" stroke-width="2"/></svg> 포켓몬</button>
       <button class="chip" data-filter="fav">❤️ 찜만</button>
     </div>
@@ -1143,11 +1148,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <button class="chip" data-filter="short">⏱️ 2시간 30분 이내</button>
       <button class="chip" data-filter="theme">🎢 테마파크</button>
       <button class="chip" data-filter="poke" style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;flex-shrink:0"><circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#1e293b" stroke-width="2"/><path d="M1.5 12a10.5 10.5 0 0 1 21 0z" fill="#ef4444" stroke="#1e293b" stroke-width="2"/><line x1="1.5" y1="12" x2="22.5" y2="12" stroke="#1e293b" stroke-width="2.2"/><circle cx="12" cy="12" r="3.4" fill="#fff" stroke="#1e293b" stroke-width="2"/></svg> 포켓몬</button>
-      <button class="chip" data-filter="jp">🇯🇵 일본</button>
-      <button class="chip" data-filter="cn">🇨🇳 중국·중화권</button>
-      <button class="chip" data-filter="sea">🌴 동남아·괌</button>
-      <button class="chip" data-filter="eu">🌍 인도·네팔·몽골·러시아</button>
-      <button class="chip" data-filter="eu">🌍 인도·네팔·몽골·러시아</button>
+      <select class="chip region-select" id="listRegionSelect" aria-label="지역 선택">
+        <option value="">🌍 지역 ▾</option>
+        <option value="jp">🇯🇵 일본</option>
+        <option value="cn">🇨🇳 중국·중화권</option>
+        <option value="sea">🌴 동남아·괌</option>
+        <option value="eu">🌍 유라시아·인도</option>
+      </select>
     </div>
     <div class="sort-row">
       <span id="countLabel">총 37개 여행지</span>
@@ -2195,21 +2202,46 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
   };
 });
-document.querySelectorAll("#mapFilterStrip .chip").forEach(ch => {
+document.querySelectorAll("#mapFilterStrip button.chip").forEach(ch => {
   ch.onclick = () => {
     mapFilter = ch.dataset.filter;
     document.querySelectorAll("#mapFilterStrip .chip").forEach(c => c.classList.toggle("active", c === ch));
+    const rs = document.getElementById("mapRegionSelect");
+    if (rs) { rs.value = ""; rs.classList.remove("active"); }
     renderMap();
     fitMapToVisible();
   };
 });
-document.querySelectorAll("#filterStrip .chip").forEach(ch => {
+const mapRS = document.getElementById("mapRegionSelect");
+if (mapRS) {
+  mapRS.onchange = () => {
+    const v = mapRS.value;
+    mapFilter = v || "all";
+    document.querySelectorAll("#mapFilterStrip button.chip").forEach(c => c.classList.toggle("active", !v && c.dataset.filter === "all"));
+    mapRS.classList.toggle("active", Boolean(v));
+    renderMap();
+    fitMapToVisible();
+  };
+}
+document.querySelectorAll("#filterStrip button.chip").forEach(ch => {
   ch.onclick = () => {
     activeFilter = ch.dataset.filter;
     document.querySelectorAll("#filterStrip .chip").forEach(c => c.classList.toggle("active", c === ch));
+    const rs = document.getElementById("listRegionSelect");
+    if (rs) { rs.value = ""; rs.classList.remove("active"); }
     renderBoard();
   };
 });
+const listRS = document.getElementById("listRegionSelect");
+if (listRS) {
+  listRS.onchange = () => {
+    const v = listRS.value;
+    activeFilter = v || "all";
+    document.querySelectorAll("#filterStrip button.chip").forEach(c => c.classList.toggle("active", !v && c.dataset.filter === "all"));
+    listRS.classList.toggle("active", Boolean(v));
+    renderBoard();
+  };
+}
 document.getElementById("sortSelect").onchange = (e) => { activeSort = e.target.value; renderBoard(); };
 
 updateFavCounter();
