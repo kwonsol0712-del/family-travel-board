@@ -1636,10 +1636,18 @@ function openLiveCamModal(d) {
   }
   if (cam.extraLink) {
     box.innerHTML += `<a href="${cam.extraLink}" target="_blank" rel="noopener" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-radius:12px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;font-weight:800;font-size:13.5px;text-decoration:none;box-shadow:0 4px 12px rgba(15,23,42,0.16)"><span>${cam.extraLabel || "🔗 관련 실시간 영상 바로가기"}</span><span style="font-size:12px;opacity:.85;white-space:nowrap">열기 ↗</span></a>`;
+    const exMatch = cam.extraLink.match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/);
+    if (exMatch) {
+      const exId = exMatch[1];
+      box.innerHTML += `<a href="intent://www.youtube.com/watch?v=${exId}#Intent;scheme=https;package=com.google.android.youtube;end" style="margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:12px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:800;font-size:13px;text-decoration:none"><span>📱 유튜브 앱으로 열기 (뒤로가기로 바로 복귀)</span><span style="font-size:12px;opacity:.85;white-space:nowrap">앱 열기 ↗</span></a>`;
+    }
   }
   const q = encodeURIComponent(cam.q || (d.name + " live cam"));
   let html = "";
-  if (cam.vid) html += `<a href="https://www.youtube.com/watch?v=${cam.vid}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:10px;background:#ef4444;color:#fff;font-weight:700;font-size:13.5px;text-decoration:none">▶️ 유튜브에서 바로 보기</a>`;
+  if (cam.vid) {
+    html += `<a href="https://www.youtube.com/watch?v=${cam.vid}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:10px;background:#ef4444;color:#fff;font-weight:700;font-size:13.5px;text-decoration:none">▶️ 유튜브에서 바로 보기</a>`;
+    html += `<a href="intent://www.youtube.com/watch?v=${cam.vid}#Intent;scheme=https;package=com.google.android.youtube;end" style="display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:700;font-size:13.5px;text-decoration:none">📱 유튜브 앱으로 열기</a>`;
+  }
   if (cam.ch) html += `<a href="https://www.youtube.com/${cam.ch}/live" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:13.5px;text-decoration:none">📡 공식 채널 라이브</a>`;
   html += `<a href="https://www.youtube.com/results?search_query=${q}&sp=EgJAAQ%253D%253D" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:10px;background:var(--surface-alt);color:var(--ink);border:1px solid var(--border);font-weight:700;font-size:13.5px;text-decoration:none">🔍 다른 실시간 캠 더 찾기</a>`;
   btns.innerHTML = html;
