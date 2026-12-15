@@ -1065,6 +1065,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <button class="tab-btn" data-tab="check">✅ 준비물</button>
   </nav>
 
+  <div class="filter-strip" id="originBar" style="margin-bottom:8px;align-items:center;">
+    <span style="font-size:12.5px;font-weight:800;color:var(--ink-muted);white-space:nowrap;">🛫 출발지</span>
+    <select class="chip region-select" id="originSelect" aria-label="출발지 선택" style="min-width:142px;font-weight:800;"></select>
+    <span id="originHint" style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;"></span>
+  </div>
+
   <!-- TAB 1: INTERACTIVE MAP -->
   <section id="tab-map" class="panel active">
     <div class="filter-strip" id="mapFilterStrip">
@@ -1401,6 +1407,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 /* 미니앱(서버)으로 열렸는지: 단독 파일에서는 api 호출을 하지 않습니다 */
 const HAS_BACKEND = /^https?:$/.test(location.protocol);
 const DESTINATIONS = [
+  { id:"icn", hotelTiers:[12, 22, 40], parks:"인천 월미테마파크 · 롯데월드 · 에버랜드", wx:"❄️ -2°", tz:9, rainDays:"약 6일(눈/비)", fxTxt:"대한민국 원(KRW) 기준", foodSpot:"인천 차이나타운(짜장면)·신포시장 닭강정·송도·을왕리 조개구이", tempTxt:"-6~2°C (평균 -2°C)", directDays:"대한민국 허브", code:"ICN", name:"인천·서울", flag:"🇰🇷", region:"kr", lon:126.44, lat:37.46, dx:-48, dy:-28, mins:0, shortT:"0h", timeTxt:"기준 출발지", minPrice:0, maxPrice:0, priceTxt:"기준지", totalTxt:"-", foodDay:14, foodTxt:"12~16만/일", water:"tour", waterLabel:"1월 영하 · 도심/눈놀이", theme:true, visa:"국내", course:"송도 센트럴파크, 인천 차이나타운·동화마을, 영종도·을왕리, 서울 근교", tip:"출발지를 다른 도시로 바꾸면 한국(인천·서울) 도착 비행시간과 실시간 날씨를 바로 볼 수 있어요." },
   { id:"fuk", poke:"포켓몬센터 후쿠오카(하카타역 아뮤플라자)", hotelTiers:[11, 20, 36], wx:"🌤️ 6°", tz:9, rainDays:"약 11일", top10:2, fxTxt:"100엔 ≈ 819원 (1,000엔 ≈ 8,190원)", foodSpot:"하카타 돈코츠라멘(이치란·신신)·모츠나베·명란덮밥·우동", tempTxt:"3~10°C (평균 6°C)", directDays:"매일 직항", code:"FUK", name:"후쿠오카", flag:"🇯🇵", region:"jp", lon:130.40, lat:33.59, dx:-48, dy:16, mins:90, shortT:"1h30m", timeTxt:"직항 1시간 30분", minPrice:27, maxPrice:35, priceTxt:"27~35만", totalTxt:"108~140만", foodDay:14, foodTxt:"12~16만/일", water:"tour", waterLabel:"1월 10°C · 시내/온천", theme:false, visa:"무비자 90일", course:"마린월드 수족관, 라라포트 실물 건담, 캐널시티, 다자이후, 유후인 가족탕", tip:"가장 짧은 비행! 2박 3일 첫 가족 해외여행으로 부담이 가장 적어요." },
   { id:"osa", poke:"USJ 포켓몬 퍼레이드 · 포켓몬센터 오사카 DX & 포켓몬 카페(신사이바시)", hotelTiers:[13, 24, 42], parks:"유니버설 스튜디오 재팬(USJ·닌텐도 월드) · 해유관 · 레고랜드 디스커버리", wx:"🌤️ 6°", tz:9, rainDays:"약 6일", top10:3, fxTxt:"100엔 ≈ 819원 (1,000엔 ≈ 8,190원)", foodSpot:"타코야키·오코노미야키(치보)·쿠시카츠·이치란 라멘", tempTxt:"3~10°C (평균 6°C)", directDays:"매일 직항", code:"KIX", name:"오사카·나라", flag:"🇯🇵", region:"jp", lon:135.50, lat:34.69, dx:14, dy:18, mins:110, shortT:"1h50m", timeTxt:"직항 1시간 50분", minPrice:25, maxPrice:35, priceTxt:"25~35만", totalTxt:"100~140만", foodDay:15, foodTxt:"13~18만/일", water:"tour", waterLabel:"1월 9.7°C · 테마파크", theme:true, visa:"무비자 90일", course:"유니버설 스튜디오(닌텐도 월드), 해유관 수족관, 나라 사슴공원, 도톤보리", tip:"테마파크·먹거리·사슴공원 동선이 콤팩트해 초등 아이 만족도가 높아요." },
   { id:"tyo", poke:"포켓파크 관동(요미우리랜드 2026 오픈) · 포켓몬센터 메가도쿄(이케부쿠로) · 포켓몬 카페(니혼바시)", hotelTiers:[15, 28, 48], parks:"도쿄 디즈니랜드 · 디즈니씨 · 해리포터 스튜디오 · 오다이바 레고랜드 · 산리오 퓨로랜드", wx:"☀️ 6°", tz:9, rainDays:"약 5일", top10:1, fxTxt:"100엔 ≈ 819원 (1,000엔 ≈ 8,190원)", foodSpot:"스시·츠케멘·돈카츠·규카츠·디저트(하라주쿠 크레페)", tempTxt:"2~10°C (평균 6°C)", directDays:"매일 직항", code:"NRT", name:"도쿄", flag:"🇯🇵", region:"jp", lon:139.69, lat:35.69, dx:18, dy:-10, mins:150, shortT:"2h30m", timeTxt:"직항 2시간 30분", minPrice:21, maxPrice:35, priceTxt:"21~35만", totalTxt:"84~140만", foodDay:16, foodTxt:"14~19만/일", water:"tour", waterLabel:"1월 10°C · 테마파크", theme:true, visa:"무비자 90일", course:"도쿄 디즈니랜드·씨, 우에노 동물원, 오다이바 레고랜드·팀랩, 해리포터 스튜디오", tip:"테마파크 끝판왕! 볼거리가 많아 3박 4일 이상 일정을 권해요." },
@@ -1461,7 +1468,7 @@ let activeSort = "default";
 let selectedMapId = DESTINATIONS.find(d => localStorage.getItem("fav_" + d.id) === "1")?.id || "fuk";
 let mapZoom = 100;
 let mapMode = "time";
-const MONTHLY_WX = {"fuk": [[6, 7, 11, 15, 20, 23, 27, 28, 24, 19, 14, 8], [11, 10, 11, 10, 9, 12, 13, 10, 11, 8, 9, 10], ["🌤️", "🌤️", "🌤️", "☀️", "☀️", "🌧️", "🌧️", "☀️", "🌤️", "☀️", "🌤️", "🌤️"]], "osa": [[6, 6, 10, 15, 20, 24, 28, 29, 25, 19, 13, 8], [6, 6, 9, 9, 9, 11, 11, 8, 10, 8, 7, 6], ["🌤️", "🌤️", "🌤️", "☀️", "☀️", "🌧️", "🌤️", "☀️", "🌤️", "☀️", "☀️", "🌤️"]], "tyo": [[6, 7, 10, 15, 19, 22, 26, 27, 24, 18, 13, 8], [5, 6, 9, 10, 10, 12, 11, 9, 12, 11, 7, 5], ["☀️", "☀️", "🌤️", "🌤️", "🌤️", "🌧️", "🌤️", "🌤️", "🌧️", "🌤️", "☀️", "☀️"]], "oka": [[17, 17, 19, 22, 24, 27, 29, 29, 28, 25, 22, 19], [11, 11, 12, 11, 13, 13, 10, 13, 12, 9, 9, 10], ["🌤️", "🌤️", "🌤️", "🌤️", "🌧️", "🌧️", "☀️", "☀️", "🌤️", "☀️", "🌤️", "🌤️"]], "cts": [[-3, -3, 1, 7, 13, 17, 21, 22, 18, 12, 5, -1], [15, 13, 12, 9, 9, 8, 9, 10, 11, 12, 14, 15], ["❄️", "❄️", "❄️", "🌤️", "☀️", "☀️", "🌤️", "🌤️", "☀️", "🌤️", "🌧️", "❄️"]], "ngo": [[5, 6, 9, 15, 20, 23, 27, 28, 24, 19, 13, 7], [5, 6, 9, 9, 10, 12, 12, 9, 11, 8, 7, 6], ["☀️", "☀️", "🌤️", "☀️", "☀️", "🌧️", "🌤️", "☀️", "🌤️", "☀️", "☀️", "☀️"]], "tao": [[0, 2, 7, 12, 17, 21, 25, 26, 22, 16, 9, 3], [2, 2, 3, 4, 5, 6, 9, 8, 5, 3, 3, 2], ["☀️", "☀️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "☀️", "☀️", "☀️", "☀️"]], "sha": [[4, 6, 10, 15, 21, 24, 28, 28, 24, 19, 13, 7], [6, 7, 9, 9, 9, 11, 9, 9, 8, 6, 6, 5], ["⛅", "⛅", "🌤️", "🌤️", "🌤️", "🌧️", "🌤️", "🌤️", "🌤️", "☀️", "☀️", "🌤️"]], "pek": [[-3, 0, 7, 14, 21, 25, 27, 26, 21, 14, 5, -1], [1, 2, 2, 3, 4, 6, 10, 8, 5, 3, 2, 1], ["☀️", "☀️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "☀️", "☀️", "☀️", "☀️"]], "tpe": [[16, 17, 19, 22, 26, 28, 30, 29, 27, 24, 21, 18], [11, 12, 13, 12, 13, 14, 11, 12, 11, 10, 10, 10], ["🌦️", "🌦️", "🌦️", "🌦️", "🌧️", "🌧️", "☀️", "⛈️", "🌦️", "🌤️", "🌤️", "🌦️"]], "ctu": [[6, 8, 12, 17, 22, 24, 26, 26, 22, 17, 12, 7], [3, 4, 6, 8, 10, 12, 14, 13, 12, 9, 5, 3], ["☁️", "☁️", "⛅", "🌤️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "⛅", "☁️", "☁️"]], "hkg": [[17, 17, 19, 23, 26, 28, 29, 29, 28, 26, 22, 18], [4, 5, 7, 9, 12, 16, 15, 14, 12, 6, 4, 3], ["🌤️", "🌤️", "☁️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️", "☀️", "☀️"]], "mfm": [[16, 16, 19, 23, 26, 28, 29, 29, 28, 25, 21, 17], [6, 7, 9, 11, 13, 16, 15, 15, 12, 6, 4, 4], ["🌤️", "🌤️", "☁️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️", "☀️", "☀️"]], "syx": [[22, 23, 25, 27, 29, 29, 29, 29, 28, 27, 25, 23], [4, 4, 4, 6, 10, 13, 13, 15, 15, 12, 7, 4], ["☀️", "☀️", "☀️", "☀️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️", "☀️"]], "gum": [[27, 27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 27], [6, 5, 5, 5, 6, 9, 13, 16, 15, 13, 10, 7], ["☀️", "☀️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️"]], "spn": [[27, 27, 27, 28, 28, 29, 28, 28, 28, 28, 28, 27], [3, 3, 3, 3, 4, 6, 11, 13, 12, 11, 7, 4], ["☀️", "☀️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️"]], "han": [[17, 18, 21, 24, 28, 30, 30, 29, 28, 26, 22, 18], [8, 10, 13, 11, 12, 14, 15, 16, 12, 8, 6, 6], ["🌤️", "🌦️", "🌦️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌤️", "☀️", "☀️"]], "dad": [[22, 23, 25, 27, 29, 30, 30, 30, 28, 26, 24, 22], [11, 6, 4, 4, 7, 7, 7, 9, 15, 19, 18, 16], ["🌦️", "☀️", "☀️", "☀️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌦️"]], "ceb": [[27, 27, 28, 29, 29, 29, 28, 28, 28, 28, 28, 27], [11, 8, 7, 6, 9, 14, 15, 14, 15, 16, 14, 13], ["🌦️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️"]], "tag": [[27, 27, 28, 29, 29, 29, 28, 28, 28, 28, 28, 27], [11, 8, 7, 6, 9, 14, 15, 14, 15, 16, 14, 13], ["🌦️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️"]], "cxr": [[25, 25, 26, 28, 29, 29, 29, 29, 28, 27, 26, 25], [6, 3, 3, 4, 8, 8, 8, 9, 14, 18, 17, 13], ["☀️", "☀️", "☀️", "☀️", "🌤️", "🌤️", "🌤️", "🌤️", "🌧️", "🌧️", "🌧️", "🌦️"]], "bki": [[27, 27, 28, 29, 29, 28, 28, 28, 28, 28, 28, 27], [13, 9, 8, 9, 14, 15, 15, 15, 16, 18, 17, 15], ["🌦️", "☀️", "☀️", "☀️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️"]], "pqc": [[27, 28, 29, 30, 29, 28, 28, 28, 28, 28, 28, 27], [3, 3, 5, 9, 16, 19, 20, 21, 21, 19, 11, 5], ["☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️"]], "bkk": [[27, 29, 30, 31, 30, 30, 29, 29, 29, 28, 28, 27], [1, 2, 3, 6, 13, 13, 14, 15, 18, 14, 5, 1], ["☀️", "☀️", "☀️", "☀️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌤️", "☀️"]], "sin": [[27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 27, 27], [13, 9, 11, 13, 13, 11, 11, 12, 12, 14, 16, 16], ["🌦️", "🌤️", "🌦️", "🌦️", "🌦️", "🌤️", "🌤️", "🌤️", "🌦️", "🌦️", "🌧️", "🌧️"]], "kul": [[28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 27, 27], [12, 11, 14, 16, 14, 11, 11, 12, 14, 17, 18, 15], ["🌦️", "🌤️", "🌧️", "🌧️", "🌦️", "🌤️", "🌤️", "🌤️", "🌦️", "🌧️", "🌧️", "🌧️"]], "vte": [[23, 25, 28, 30, 29, 29, 28, 28, 28, 27, 25, 23], [1, 2, 4, 7, 14, 15, 18, 19, 16, 8, 2, 1], ["☀️", "☀️", "☀️", "☀️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌤️", "☀️", "☀️"]], "sgn": [[27, 28, 29, 30, 29, 28, 28, 28, 28, 28, 27, 27], [2, 1, 2, 5, 14, 18, 19, 19, 20, 18, 10, 4], ["☀️", "☀️", "☀️", "☀️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️"]], "dps": [[27, 27, 27, 27, 27, 26, 26, 26, 26, 27, 27, 27], [19, 16, 13, 8, 6, 5, 4, 3, 4, 7, 11, 16], ["🌧️", "🌧️", "🌦️", "☀️", "☀️", "☀️", "☀️", "☀️", "☀️", "☀️", "🌦️", "🌧️"]], "cnx": [[22, 24, 28, 30, 29, 28, 28, 27, 27, 26, 25, 22], [1, 1, 2, 5, 12, 13, 15, 17, 15, 9, 4, 2], ["☀️", "☀️", "☀️", "☀️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌤️", "☀️", "☀️"]], "ktm": [[10, 12, 16, 19, 22, 24, 24, 24, 23, 20, 15, 11], [2, 3, 4, 5, 9, 15, 21, 20, 14, 5, 1, 1], ["🌤️", "🌤️", "☀️", "☀️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "☀️", "☀️", "☀️"]], "pkr": [[13, 15, 19, 22, 24, 25, 25, 25, 24, 21, 17, 14], [2, 3, 5, 8, 13, 19, 24, 23, 17, 7, 2, 1], ["🌤️", "🌤️", "☀️", "☀️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "☀️", "☀️", "☀️"]], "lua": [[0, 2, 5, 9, 12, 15, 15, 15, 13, 9, 5, 2], [3, 4, 5, 6, 9, 15, 22, 21, 15, 5, 2, 2], ["❄️", "❄️", "🌤️", "🌤️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "☀️", "🌤️", "❄️"]], "del": [[14, 17, 23, 29, 33, 34, 31, 30, 29, 26, 20, 15], [2, 2, 2, 1, 2, 5, 11, 10, 5, 1, 1, 1], ["🌤️", "☀️", "☀️", "☀️", "☀️", "🌦️", "🌧️", "🌧️", "🌦️", "☀️", "☀️", "🌤️"]], "svo": [[-9, -8, -2, 6, 13, 17, 19, 17, 12, 5, -1, -6], [18, 15, 13, 10, 9, 11, 11, 10, 10, 11, 15, 18], ["❄️", "❄️", "☁️", "🌤️", "☀️", "☀️", "🌤️", "🌤️", "🌤️", "☁️", "❄️", "❄️"]], "vvo": [[-12, -8, -2, 5, 10, 14, 18, 20, 16, 9, -1, -9], [4, 3, 5, 7, 9, 11, 12, 12, 8, 6, 4, 4], ["❄️", "❄️", "🌤️", "🌤️", "🌤️", "☁️", "🌦️", "🌦️", "☀️", "☀️", "🌤️", "❄️"]], "ubn": [[-21, -17, -7, 2, 10, 16, 18, 16, 9, 1, -10, -18], [2, 2, 2, 3, 4, 6, 8, 7, 4, 2, 2, 2], ["☀️", "☀️", "🌤️", "🌤️", "🌤️", "🌤️", "🌦️", "🌦️", "🌤️", "☀️", "☀️", "❄️"]], "ikt": [[-18, -15, -6, 3, 10, 16, 18, 16, 9, 2, -8, -15], [10, 7, 5, 6, 8, 9, 11, 11, 8, 7, 9, 10], ["❄️", "❄️", "🌤️", "🌤️", "🌤️", "🌦️", "🌦️", "🌦️", "🌤️", "🌤️", "❄️", "❄️"]], "pkc": [[-8, -7, -4, 0, 4, 9, 12, 13, 10, 5, -1, -6], [14, 12, 12, 10, 9, 8, 10, 11, 10, 12, 13, 15], ["❄️", "❄️", "❄️", "🌤️", "🌤️", "🌤️", "🌦️", "🌦️", "🌤️", "🌤️", "❄️", "❄️"]]};
+const MONTHLY_WX = {"icn": [[-2, 1, 6, 13, 18, 23, 25, 26, 21, 15, 7, 0], [6, 6, 7, 8, 9, 10, 15, 13, 8, 6, 8, 7], ["❄️", "🌤️", "🌤️", "☀️", "☀️", "🌧️", "🌧️", "🌧️", "☀️", "☀️", "🌤️", "❄️"]], "fuk": [[6, 7, 11, 15, 20, 23, 27, 28, 24, 19, 14, 8], [11, 10, 11, 10, 9, 12, 13, 10, 11, 8, 9, 10], ["🌤️", "🌤️", "🌤️", "☀️", "☀️", "🌧️", "🌧️", "☀️", "🌤️", "☀️", "🌤️", "🌤️"]], "osa": [[6, 6, 10, 15, 20, 24, 28, 29, 25, 19, 13, 8], [6, 6, 9, 9, 9, 11, 11, 8, 10, 8, 7, 6], ["🌤️", "🌤️", "🌤️", "☀️", "☀️", "🌧️", "🌤️", "☀️", "🌤️", "☀️", "☀️", "🌤️"]], "tyo": [[6, 7, 10, 15, 19, 22, 26, 27, 24, 18, 13, 8], [5, 6, 9, 10, 10, 12, 11, 9, 12, 11, 7, 5], ["☀️", "☀️", "🌤️", "🌤️", "🌤️", "🌧️", "🌤️", "🌤️", "🌧️", "🌤️", "☀️", "☀️"]], "oka": [[17, 17, 19, 22, 24, 27, 29, 29, 28, 25, 22, 19], [11, 11, 12, 11, 13, 13, 10, 13, 12, 9, 9, 10], ["🌤️", "🌤️", "🌤️", "🌤️", "🌧️", "🌧️", "☀️", "☀️", "🌤️", "☀️", "🌤️", "🌤️"]], "cts": [[-3, -3, 1, 7, 13, 17, 21, 22, 18, 12, 5, -1], [15, 13, 12, 9, 9, 8, 9, 10, 11, 12, 14, 15], ["❄️", "❄️", "❄️", "🌤️", "☀️", "☀️", "🌤️", "🌤️", "☀️", "🌤️", "🌧️", "❄️"]], "ngo": [[5, 6, 9, 15, 20, 23, 27, 28, 24, 19, 13, 7], [5, 6, 9, 9, 10, 12, 12, 9, 11, 8, 7, 6], ["☀️", "☀️", "🌤️", "☀️", "☀️", "🌧️", "🌤️", "☀️", "🌤️", "☀️", "☀️", "☀️"]], "tao": [[0, 2, 7, 12, 17, 21, 25, 26, 22, 16, 9, 3], [2, 2, 3, 4, 5, 6, 9, 8, 5, 3, 3, 2], ["☀️", "☀️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "☀️", "☀️", "☀️", "☀️"]], "sha": [[4, 6, 10, 15, 21, 24, 28, 28, 24, 19, 13, 7], [6, 7, 9, 9, 9, 11, 9, 9, 8, 6, 6, 5], ["⛅", "⛅", "🌤️", "🌤️", "🌤️", "🌧️", "🌤️", "🌤️", "🌤️", "☀️", "☀️", "🌤️"]], "pek": [[-3, 0, 7, 14, 21, 25, 27, 26, 21, 14, 5, -1], [1, 2, 2, 3, 4, 6, 10, 8, 5, 3, 2, 1], ["☀️", "☀️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "☀️", "☀️", "☀️", "☀️"]], "tpe": [[16, 17, 19, 22, 26, 28, 30, 29, 27, 24, 21, 18], [11, 12, 13, 12, 13, 14, 11, 12, 11, 10, 10, 10], ["🌦️", "🌦️", "🌦️", "🌦️", "🌧️", "🌧️", "☀️", "⛈️", "🌦️", "🌤️", "🌤️", "🌦️"]], "ctu": [[6, 8, 12, 17, 22, 24, 26, 26, 22, 17, 12, 7], [3, 4, 6, 8, 10, 12, 14, 13, 12, 9, 5, 3], ["☁️", "☁️", "⛅", "🌤️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "⛅", "☁️", "☁️"]], "hkg": [[17, 17, 19, 23, 26, 28, 29, 29, 28, 26, 22, 18], [4, 5, 7, 9, 12, 16, 15, 14, 12, 6, 4, 3], ["🌤️", "🌤️", "☁️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️", "☀️", "☀️"]], "mfm": [[16, 16, 19, 23, 26, 28, 29, 29, 28, 25, 21, 17], [6, 7, 9, 11, 13, 16, 15, 15, 12, 6, 4, 4], ["🌤️", "🌤️", "☁️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️", "☀️", "☀️"]], "syx": [[22, 23, 25, 27, 29, 29, 29, 29, 28, 27, 25, 23], [4, 4, 4, 6, 10, 13, 13, 15, 15, 12, 7, 4], ["☀️", "☀️", "☀️", "☀️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️", "☀️"]], "gum": [[27, 27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 27], [6, 5, 5, 5, 6, 9, 13, 16, 15, 13, 10, 7], ["☀️", "☀️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️"]], "spn": [[27, 27, 27, 28, 28, 29, 28, 28, 28, 28, 28, 27], [3, 3, 3, 3, 4, 6, 11, 13, 12, 11, 7, 4], ["☀️", "☀️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️"]], "han": [[17, 18, 21, 24, 28, 30, 30, 29, 28, 26, 22, 18], [8, 10, 13, 11, 12, 14, 15, 16, 12, 8, 6, 6], ["🌤️", "🌦️", "🌦️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌤️", "☀️", "☀️"]], "dad": [[22, 23, 25, 27, 29, 30, 30, 30, 28, 26, 24, 22], [11, 6, 4, 4, 7, 7, 7, 9, 15, 19, 18, 16], ["🌦️", "☀️", "☀️", "☀️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌦️"]], "ceb": [[27, 27, 28, 29, 29, 29, 28, 28, 28, 28, 28, 27], [11, 8, 7, 6, 9, 14, 15, 14, 15, 16, 14, 13], ["🌦️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️"]], "tag": [[27, 27, 28, 29, 29, 29, 28, 28, 28, 28, 28, 27], [11, 8, 7, 6, 9, 14, 15, 14, 15, 16, 14, 13], ["🌦️", "☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️"]], "cxr": [[25, 25, 26, 28, 29, 29, 29, 29, 28, 27, 26, 25], [6, 3, 3, 4, 8, 8, 8, 9, 14, 18, 17, 13], ["☀️", "☀️", "☀️", "☀️", "🌤️", "🌤️", "🌤️", "🌤️", "🌧️", "🌧️", "🌧️", "🌦️"]], "bki": [[27, 27, 28, 29, 29, 28, 28, 28, 28, 28, 28, 27], [13, 9, 8, 9, 14, 15, 15, 15, 16, 18, 17, 15], ["🌦️", "☀️", "☀️", "☀️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️"]], "pqc": [[27, 28, 29, 30, 29, 28, 28, 28, 28, 28, 28, 27], [3, 3, 5, 9, 16, 19, 20, 21, 21, 19, 11, 5], ["☀️", "☀️", "☀️", "🌤️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️"]], "bkk": [[27, 29, 30, 31, 30, 30, 29, 29, 29, 28, 28, 27], [1, 2, 3, 6, 13, 13, 14, 15, 18, 14, 5, 1], ["☀️", "☀️", "☀️", "☀️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌤️", "☀️"]], "sin": [[27, 27, 28, 28, 28, 28, 28, 28, 28, 28, 27, 27], [13, 9, 11, 13, 13, 11, 11, 12, 12, 14, 16, 16], ["🌦️", "🌤️", "🌦️", "🌦️", "🌦️", "🌤️", "🌤️", "🌤️", "🌦️", "🌦️", "🌧️", "🌧️"]], "kul": [[28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 27, 27], [12, 11, 14, 16, 14, 11, 11, 12, 14, 17, 18, 15], ["🌦️", "🌤️", "🌧️", "🌧️", "🌦️", "🌤️", "🌤️", "🌤️", "🌦️", "🌧️", "🌧️", "🌧️"]], "vte": [[23, 25, 28, 30, 29, 29, 28, 28, 28, 27, 25, 23], [1, 2, 4, 7, 14, 15, 18, 19, 16, 8, 2, 1], ["☀️", "☀️", "☀️", "☀️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌤️", "☀️", "☀️"]], "sgn": [[27, 28, 29, 30, 29, 28, 28, 28, 28, 28, 27, 27], [2, 1, 2, 5, 14, 18, 19, 19, 20, 18, 10, 4], ["☀️", "☀️", "☀️", "☀️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌦️", "☀️"]], "dps": [[27, 27, 27, 27, 27, 26, 26, 26, 26, 27, 27, 27], [19, 16, 13, 8, 6, 5, 4, 3, 4, 7, 11, 16], ["🌧️", "🌧️", "🌦️", "☀️", "☀️", "☀️", "☀️", "☀️", "☀️", "☀️", "🌦️", "🌧️"]], "cnx": [[22, 24, 28, 30, 29, 28, 28, 27, 27, 26, 25, 22], [1, 1, 2, 5, 12, 13, 15, 17, 15, 9, 4, 2], ["☀️", "☀️", "☀️", "☀️", "🌧️", "🌧️", "🌧️", "🌧️", "🌧️", "🌤️", "☀️", "☀️"]], "ktm": [[10, 12, 16, 19, 22, 24, 24, 24, 23, 20, 15, 11], [2, 3, 4, 5, 9, 15, 21, 20, 14, 5, 1, 1], ["🌤️", "🌤️", "☀️", "☀️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "☀️", "☀️", "☀️"]], "pkr": [[13, 15, 19, 22, 24, 25, 25, 25, 24, 21, 17, 14], [2, 3, 5, 8, 13, 19, 24, 23, 17, 7, 2, 1], ["🌤️", "🌤️", "☀️", "☀️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "☀️", "☀️", "☀️"]], "lua": [[0, 2, 5, 9, 12, 15, 15, 15, 13, 9, 5, 2], [3, 4, 5, 6, 9, 15, 22, 21, 15, 5, 2, 2], ["❄️", "❄️", "🌤️", "🌤️", "🌦️", "🌧️", "🌧️", "🌧️", "🌧️", "☀️", "🌤️", "❄️"]], "del": [[14, 17, 23, 29, 33, 34, 31, 30, 29, 26, 20, 15], [2, 2, 2, 1, 2, 5, 11, 10, 5, 1, 1, 1], ["🌤️", "☀️", "☀️", "☀️", "☀️", "🌦️", "🌧️", "🌧️", "🌦️", "☀️", "☀️", "🌤️"]], "svo": [[-9, -8, -2, 6, 13, 17, 19, 17, 12, 5, -1, -6], [18, 15, 13, 10, 9, 11, 11, 10, 10, 11, 15, 18], ["❄️", "❄️", "☁️", "🌤️", "☀️", "☀️", "🌤️", "🌤️", "🌤️", "☁️", "❄️", "❄️"]], "vvo": [[-12, -8, -2, 5, 10, 14, 18, 20, 16, 9, -1, -9], [4, 3, 5, 7, 9, 11, 12, 12, 8, 6, 4, 4], ["❄️", "❄️", "🌤️", "🌤️", "🌤️", "☁️", "🌦️", "🌦️", "☀️", "☀️", "🌤️", "❄️"]], "ubn": [[-21, -17, -7, 2, 10, 16, 18, 16, 9, 1, -10, -18], [2, 2, 2, 3, 4, 6, 8, 7, 4, 2, 2, 2], ["☀️", "☀️", "🌤️", "🌤️", "🌤️", "🌤️", "🌦️", "🌦️", "🌤️", "☀️", "☀️", "❄️"]], "ikt": [[-18, -15, -6, 3, 10, 16, 18, 16, 9, 2, -8, -15], [10, 7, 5, 6, 8, 9, 11, 11, 8, 7, 9, 10], ["❄️", "❄️", "🌤️", "🌤️", "🌤️", "🌦️", "🌦️", "🌦️", "🌤️", "🌤️", "❄️", "❄️"]], "pkc": [[-8, -7, -4, 0, 4, 9, 12, 13, 10, 5, -1, -6], [14, 12, 12, 10, 9, 8, 10, 11, 10, 12, 13, 15], ["❄️", "❄️", "❄️", "🌤️", "🌤️", "🌤️", "🌦️", "🌦️", "🌤️", "🌤️", "❄️", "❄️"]]};
 let wxMode = "live"; // "live" or 0..11
 let liveWeather = (window.initialData && window.initialData.liveWeather) || {};
 let calcState = {
@@ -1523,18 +1530,43 @@ function updateFavCounter() {
   const count = DESTINATIONS.filter(d => isFav(d.id)).length;
   document.getElementById("favCounter").textContent = `❤️ 찜 ${count}`;
 }
+let originId = localStorage.getItem("origin_id") || "icn";
+function getOrigin() { return DESTINATIONS.find(x => x.id === originId) || DESTINATIONS[0]; }
+function getFlightMins(d) {
+  if (originId === "icn") return d.mins;
+  if (d.id === originId) return 0;
+  const o = getOrigin();
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (d.lat - o.lat) * rad, dLon = (d.lon - o.lon) * rad;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(o.lat * rad) * Math.cos(d.lat * rad) * Math.sin(dLon / 2) ** 2;
+  const dist = 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.max(45, Math.round((dist / 780 * 60 + 30) / 5) * 5);
+}
+function getFlightShort(d) {
+  if (originId === "icn") return d.shortT;
+  const m = getFlightMins(d);
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${h}h${String(r).padStart(2, "0")}m` : `${h}h`;
+}
+function getFlightLabel(d) {
+  if (originId === "icn") return d.directDays;
+  return `${getOrigin().name} 출발 예상`;
+}
+
 function matchFilter(d, f) {
+  if (d.id === originId) return false;
   if (f === "fav") return isFav(d.id);
   if (f === "warm") return d.water === "water" || d.id === "dad" || d.id === "oka" || d.id === "mfm";
   if (f === "live") return typeof LIVE_CAMS !== "undefined" && Boolean(LIVE_CAMS[d.id] && LIVE_CAMS[d.id].vid);
   if (f === "top10") return Boolean(d.top10);
-  if (f === "short") return d.mins <= 150;
-  if (f === "t1") return d.mins <= 95;
-  if (f === "t2") return d.mins <= 120;
-  if (f === "t3") return d.mins <= 180;
-  if (f === "t4") return d.mins <= 240;
-  if (f === "t5") return d.mins <= 300;
-  if (f === "t6") return d.mins > 300;
+  const mins = getFlightMins(d);
+  if (f === "short") return mins <= 150;
+  if (f === "t1") return mins <= 95;
+  if (f === "t2") return mins <= 120;
+  if (f === "t3") return mins <= 180;
+  if (f === "t4") return mins <= 240;
+  if (f === "t5") return mins <= 300;
+  if (f === "t6") return mins > 300;
   if (f === "theme") return d.theme;
   if (f === "poke") return Boolean(d.poke);
   if (f === "jp") return d.region === "jp";
@@ -1545,6 +1577,7 @@ function matchFilter(d, f) {
 }
 
 const LIVE_CAMS = {
+  icn: { title: "서울 남산·한강 실시간 라이브", q: "Seoul Korea live cam" },
   tyo: { title: "도쿄 신주쿠 가부키초 24시간 라이브", vid: "DjdUEyjx8GM", ch: "@TokyoLiveCam4K", q: "Tokyo Shibuya Shinjuku live cam" },
   osa: { title: "오사카 도톤보리 실시간 라이브", vid: "tvS8mGKdtDw", ch: "@mbsnews", q: "Osaka Dotonbori live cam" },
   fuk: { title: "후쿠오카 하카타역 24시간 라이브", vid: "QPrri49xN8I", q: "Fukuoka Hakata live cam" },
@@ -1608,7 +1641,7 @@ function buildPassCard(d) {
   card.innerHTML = `
     <div class="pass-head">
       <div>
-        <div class="route-code">ICN ✈ ${d.code} · ${d.visa}${d.top10 ? ` · <span style="color:var(--gold);font-weight:800">🏆 한국인 인기 ${d.top10}위</span>` : ""}</div>
+        <div class="route-code">${getOrigin().code} ✈ ${d.code} · ${d.visa}${d.top10 ? ` · <span style="color:var(--gold);font-weight:800">🏆 한국인 인기 ${d.top10}위</span>` : ""}</div>
         <h2 class="city-name">${d.flag} ${d.name}</h2>
       </div>
       <button class="fav-btn ${fav ? "active" : ""}" aria-label="찜하기">${fav ? "♥" : "♡"}</button>
@@ -1635,8 +1668,8 @@ function buildPassCard(d) {
             <div class="metric-val" style="color:var(--gold)">🌡️ ${d.tempTxt}</div>
           </div>
           <div>
-            <div class="metric-label">인천 직항 운항</div>
-            <div class="metric-val" style="color:${d.directDays.includes('주4회') ? 'var(--red)' : 'var(--ink)'}">✈️ ${d.directDays} <span style="font-size:12px;color:var(--ink-muted);font-weight:600">(${d.shortT})</span></div>
+            <div class="metric-label">${originId === "icn" ? "인천 직항 운항" : getOrigin().name + " → " + d.name}</div>
+            <div class="metric-val" style="color:${originId === "icn" && d.directDays.includes('주4회') ? 'var(--red)' : 'var(--ink)'}">✈️ ${getFlightLabel(d)} <span style="font-size:12px;color:var(--ink-muted);font-weight:600">(${getFlightShort(d)})</span></div>
           </div>
           <div>
             <div class="metric-label">현재 현지시간</div>
@@ -1699,7 +1732,8 @@ function renderMap() {
   pinsLayer.innerHTML = "";
   topLayer.innerHTML = "";
 
-  const [hx, hy] = proj(126.44, 37.46);
+  const origin = getOrigin();
+  const [hx, hy] = proj(origin.lon, origin.lat);
   const list = DESTINATIONS.filter(d => matchFilter(d, mapFilter));
 
   list.forEach(d => {
@@ -1723,7 +1757,7 @@ function renderMap() {
       const bx = 0.25 * hx + 0.5 * mx + 0.25 * cx;
       const by = 0.25 * hy + 0.5 * my + 0.25 * cy;
       const fb = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      const ftxt = "✈️ " + d.shortT;
+      const ftxt = "✈️ " + getFlightShort(d);
       const fw = Math.max(54, ftxt.length * 7.5 + 10);
       fb.setAttribute("x", bx - fw / 2); fb.setAttribute("y", by - 11);
       fb.setAttribute("width", fw); fb.setAttribute("height", "22"); fb.setAttribute("rx", "11");
@@ -1763,7 +1797,7 @@ function renderMap() {
     g.appendChild(dot);
 
     const shortName = d.name === "비엔티안·방비엥" ? "비엔티안" : (d.name === "싼야(하이난)" ? "하이난" : d.name);
-    const lbl = (fav ? "♥" : "") + shortName + " " + (mapMode === "time" ? getCityTime(d.tz) : d.shortT);
+    const lbl = (fav ? "♥" : "") + shortName + " " + (mapMode === "time" ? getCityTime(d.tz) : getFlightShort(d));
     const bw = Math.max(64, lbl.length * 7.6 + 10);
     const lx = cx + d.dx;
     const ly = cy + d.dy - 14;
@@ -1825,15 +1859,16 @@ function renderMap() {
     (isSel ? topLayer : pinsLayer).appendChild(g);
   });
 
-  // Hub ICN
+  // Hub (Selected Origin)
   const hc = document.createElementNS("http://www.w3.org/2000/svg", "circle");
   hc.setAttribute("cx", hx); hc.setAttribute("cy", hy); hc.setAttribute("r", "8");
   hc.setAttribute("fill", "#14213D"); hc.setAttribute("stroke", "#FFFFFF"); hc.setAttribute("stroke-width", "2.5");
   hubLayer.appendChild(hc);
-  const hTxt = "✈️ 인천 " + getCityTime(9);
+  const hTxt = (originId === "icn" ? "✈️ 인천 " : "🛫 " + origin.name + " ") + getCityTime(origin.tz);
+  const hW = Math.max(96, hTxt.length * 8 + 18);
   const hBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-  hBg.setAttribute("x", hx - 48); hBg.setAttribute("y", hy - 34);
-  hBg.setAttribute("width", "96"); hBg.setAttribute("height", "22"); hBg.setAttribute("rx", "8");
+  hBg.setAttribute("x", hx - hW / 2); hBg.setAttribute("y", hy - 34);
+  hBg.setAttribute("width", hW); hBg.setAttribute("height", "22"); hBg.setAttribute("rx", "8");
   hBg.setAttribute("fill", "#14213D"); hBg.setAttribute("stroke", "#FFFFFF"); hBg.setAttribute("stroke-width", "1.5");
   hubLayer.appendChild(hBg);
   const ht = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -1847,7 +1882,11 @@ function renderMap() {
 function renderMapDetail() {
   const wrap = document.getElementById("mapDetailWrap");
   wrap.innerHTML = "";
-  const d = DESTINATIONS.find(x => x.id === selectedMapId) || DESTINATIONS[0];
+  let d = DESTINATIONS.find(x => x.id === selectedMapId);
+  if (!d || d.id === originId) {
+    d = DESTINATIONS.find(x => x.id !== originId) || DESTINATIONS[0];
+    selectedMapId = d.id;
+  }
   wrap.appendChild(buildPassCard(d));
 }
 
@@ -2339,11 +2378,41 @@ refreshBtn.onclick = async () => {
   } catch (e) {}
   location.reload();
 };
+const originSel = document.getElementById("originSelect");
+const originHint = document.getElementById("originHint");
+function syncOriginUI() {
+  if (originHint) {
+    originHint.textContent = originId === "icn" ? "기준 출발지 (인천→해외 38곳)" : `${getOrigin().name} 출발 · 거리 기준 예상 비행시간`;
+  }
+}
+if (originSel) {
+  originSel.innerHTML = DESTINATIONS.map(d => `<option value="${d.id}">${d.flag} ${d.name} (${d.code})</option>`).join("");
+  originSel.value = originId;
+  syncOriginUI();
+  originSel.onchange = () => {
+    originId = originSel.value || "icn";
+    localStorage.setItem("origin_id", originId);
+    if (selectedMapId === originId) {
+      const next = DESTINATIONS.find(x => x.id !== originId);
+      if (next) selectedMapId = next.id;
+    }
+    syncOriginUI();
+    renderMap();
+    renderMapDetail();
+    renderBoard();
+    fitMapToVisible();
+  };
+}
+
 const homeBtn = document.getElementById("homeBtn");
 if (homeBtn) {
   homeBtn.onclick = () => {
     const mapTabBtn = document.querySelector('.tab-btn[data-tab="map"]');
     if (mapTabBtn) mapTabBtn.click();
+    originId = "icn";
+    localStorage.setItem("origin_id", "icn");
+    if (originSel) originSel.value = "icn";
+    syncOriginUI();
     mapFilter = "all";
     document.querySelectorAll("#mapFilterStrip button.chip").forEach(c => c.classList.toggle("active", c.dataset.filter === "all"));
     const rs = document.getElementById("mapRegionSelect");
@@ -2351,6 +2420,8 @@ if (homeBtn) {
     const ts = document.getElementById("mapTimeSelect");
     if (ts) { ts.value = ""; ts.classList.remove("active"); }
     renderMap();
+    renderMapDetail();
+    renderBoard();
     fitMapToVisible();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
