@@ -1562,7 +1562,7 @@ const LIVE_CAMS = {
   cxr: { title: "나트랑 해변 실시간 라이브", q: "Nha Trang Vietnam live cam" },
   dps: { title: "발리 꾸따·우붓 실시간 라이브", q: "Bali beach live cam" },
   pkr: { title: "포카라 페와 호수·시내 4K 투어 (앱 내 바로 재생)", vid: "qv8H42omc0g", q: "Pokhara Nepal Himalayas live cam" },
-  lua: { title: "루클라 공항·날씨 스트리밍 (앱 내 바로 재생)", vid: "CZvnyC4Tv-4", q: "Lukla Nepal airport live cam" },
+  lua: { title: "루클라 공항·날씨 스트리밍 (앱 내 바로 재생)", vid: "CZvnyC4Tv-4", q: "Lukla Nepal airport live cam", extraLink: "https://youtu.be/am9KDRSZQ-0", extraLabel: "✈️ 실시간 루클라 공항 상황 보기 (유튜브)" },
   pkc: { title: "캄차카 화산·아바차만 실시간 라이브", q: "Kamchatka live cam" }
 };
 function closeLiveCamModal() {
@@ -1586,6 +1586,9 @@ function openLiveCamModal(d) {
     box.innerHTML = `<iframe src="https://www.youtube.com/embed/${cam.vid}?autoplay=1&mute=1&playsinline=1&rel=0" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#0f172a;display:block" title="${d.name} live" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   } else {
     box.innerHTML = `<div style="padding:20px 14px;border-radius:12px;background:var(--surface-alt);border:1px dashed var(--border);text-align:center;font-size:13.5px;color:var(--ink-muted)">고정 24시간 캠 대신 <strong>유튜브 실시간(LIVE) 검색</strong>으로<br>지금 켜져 있는 ${d.name} 동네 방송을 바로 볼 수 있어요.</div>`;
+  }
+  if (cam.extraLink) {
+    box.innerHTML += `<a href="${cam.extraLink}" target="_blank" rel="noopener" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-radius:12px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;font-weight:800;font-size:13.5px;text-decoration:none;box-shadow:0 4px 12px rgba(15,23,42,0.16)"><span>${cam.extraLabel || "🔗 관련 실시간 영상 바로가기"}</span><span style="font-size:12px;opacity:.85;white-space:nowrap">열기 ↗</span></a>`;
   }
   const q = encodeURIComponent(cam.q || (d.name + " live cam"));
   let html = "";
