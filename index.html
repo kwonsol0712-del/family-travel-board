@@ -1045,7 +1045,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <h1 class="hero-title">✈️ 가족 해외여행 노선지도·찜보드</h1>
         <p class="hero-sub">지도에서 비행시간 보고 지역을 누르면 상세·식비·찜하기가 떠요</p>
       </div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;"><button class="fav-counter" id="refreshBtn" type="button" style="cursor:pointer;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.34);color:inherit;white-space:nowrap;">🔄 새로고침</button><div class="fav-counter" id="ownerVisitBadge" style="display:none;background:rgba(255,255,255,0.18)">👀 오늘 0명</div><div class="fav-counter" id="favCounter">❤️ 찜 0</div></div>
+      <div style="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end;">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <button class="fav-counter" id="refreshBtn" type="button" style="cursor:pointer;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.34);color:inherit;white-space:nowrap;">🔄 새로고침</button>
+          <button class="fav-counter" id="homeBtn" type="button" style="cursor:pointer;background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.38);color:inherit;white-space:nowrap;">🏠 홈</button>
+        </div>
+        <div class="fav-counter" id="ownerVisitBadge" style="display:none;background:rgba(255,255,255,0.18)">👀 오늘 0명</div>
+        <div class="fav-counter" id="favCounter">❤️ 찜 0</div>
+      </div>
     </div>
   </header>
 
@@ -2329,6 +2336,22 @@ refreshBtn.onclick = async () => {
   } catch (e) {}
   location.reload();
 };
+const homeBtn = document.getElementById("homeBtn");
+if (homeBtn) {
+  homeBtn.onclick = () => {
+    const mapTabBtn = document.querySelector('.tab-btn[data-tab="map"]');
+    if (mapTabBtn) mapTabBtn.click();
+    mapFilter = "all";
+    document.querySelectorAll("#mapFilterStrip button.chip").forEach(c => c.classList.toggle("active", c.dataset.filter === "all"));
+    const rs = document.getElementById("mapRegionSelect");
+    if (rs) { rs.value = ""; rs.classList.remove("active"); }
+    const ts = document.getElementById("mapTimeSelect");
+    if (ts) { ts.value = ""; ts.classList.remove("active"); }
+    renderMap();
+    fitMapToVisible();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+}
 
 const parksBtn = document.getElementById("toggleParksBtn");
 const parksBox = document.getElementById("parksListBox");
