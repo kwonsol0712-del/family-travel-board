@@ -144,8 +144,8 @@
   }
   .pin-group { cursor: pointer; }
   .pin-lbl-bg { fill: var(--surface); stroke-width: 1.5; }
-  .pin-lbl-txt { font-family: "Pretendard", sans-serif; font-size: 11.5px; font-weight: 700; fill: var(--ink); }
-  .pin-lbl-time { font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 700; fill: var(--ink-muted); }
+  .pin-lbl-txt { font-family: "Pretendard", sans-serif; font-size: 12.2px; font-weight: 800; fill: var(--ink); text-rendering: geometricPrecision; }
+  .pin-lbl-time { font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; fill: var(--ink-muted); text-rendering: geometricPrecision; }
 
   .map-detail-wrap { margin-top: 10px; }
   .detail-hint {
@@ -960,11 +960,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .lm-pin.sel { z-index: 900 !important; }
   .lm-pin-lbl {
     display: none; position: absolute; left: 27px; top: 3px; white-space: nowrap;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
-    padding: 1px 6px; font-size: 11.5px; font-weight: 700; color: var(--ink);
-    box-shadow: var(--shadow); pointer-events: none;
+    background: rgba(255,255,255,0.96); border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 2px 8px; font-size: 12.5px; font-weight: 800; color: var(--ink);
+    box-shadow: 0 2px 8px rgba(15,23,42,0.14); pointer-events: none;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
-  .lm-pin-lbl small { font-size: 10.5px; font-weight: 800; color: var(--accent); margin-left: 4px; }
+  @media (prefers-color-scheme: dark) { .lm-pin-lbl { background: rgba(27,33,48,0.96); } }
+  .lm-pin-lbl small { font-size: 11px; font-weight: 800; color: var(--accent); margin-left: 4px; }
   #leafletMap.labels-on .lm-pin-lbl, .lm-pin.sel .lm-pin-lbl { display: block; }
   .lm-pin.flip .lm-pin-lbl { left: auto; right: 27px; }
   .lm-arc { stroke-linecap: round; }
@@ -2969,7 +2971,7 @@ document.addEventListener("visibilitychange", async () => {
   let lmTilesOk = 0, lmTilesErr = 0, lmTilesRemoved = false;
   let lmView = "leaflet"; /* 'leaflet' | 'svg' */
   const ICN = [37.4602, 126.4407];
-  const ESRI_TILES = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+  const ESRI_TILES = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png";
   const BLANK_TILE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   const POKE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +    '<circle cx="12" cy="12" r="10.4" fill="#fff" stroke="#1e293b" stroke-width="1.9"/>' +
     '<path d="M1.6 12a10.4 10.4 0 0 1 20.8 0z" fill="#ef4444" stroke="#1e293b" stroke-width="1.9"/>' +
@@ -3128,8 +3130,10 @@ document.addEventListener("visibilitychange", async () => {
 
     lmTileLayer = L.tileLayer(ESRI_TILES, {
       subdomains: "abcd",
+      tileSize: 512,
+      zoomOffset: -1,
+      minZoom: 1,
       maxZoom: 19,
-      detectRetina: true,
       errorTileUrl: BLANK_TILE,
       attribution: '&copy; CARTO &copy; OpenStreetMap'
     });
