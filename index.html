@@ -2969,7 +2969,7 @@ document.addEventListener("visibilitychange", async () => {
   let lmTilesOk = 0, lmTilesErr = 0, lmTilesRemoved = false;
   let lmView = "leaflet"; /* 'leaflet' | 'svg' */
   const ICN = [37.4602, 126.4407];
-  const ESRI_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
+  const ESRI_TILES = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
   const BLANK_TILE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   const POKE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">' +    '<circle cx="12" cy="12" r="10.4" fill="#fff" stroke="#1e293b" stroke-width="1.9"/>' +
     '<path d="M1.6 12a10.4 10.4 0 0 1 20.8 0z" fill="#ef4444" stroke="#1e293b" stroke-width="1.9"/>' +
@@ -3046,7 +3046,7 @@ document.addEventListener("visibilitychange", async () => {
   /* 내장 세계지도: 페이지의 SVG 지도(경위도 등장방형)를 메르카토르로 변환해 타일 대신 깔아 둡니다 */
   /* 원본 SVG 지도는 경위도 등장방형이므로, 전 세계 메르카토르 그림으로 다시 그려 타일 대신 깔아 둡니다 */
   const WORLD_LON0 = 28, WORLD_LON1 = 152, WORLD_LAT0 = 62, WORLD_LAT1 = -12;
-  const IMG_W = 2400, IMG_H = 1200, MERC_MAX = 180; /* 메르카토르 y 범위 -180~180 (lat ±85.05) */
+  const IMG_W = 4800, IMG_H = 2400, MERC_MAX = 180; /* 메르카토르 y 범위 -180~180 (lat ±85.05) */
   const WORLD_BOUNDS = [[-85, -180], [85, 180]];
   function buildWorldOverlay() {
     const src = q1("#mapSvg path");
@@ -3127,9 +3127,11 @@ document.addEventListener("visibilitychange", async () => {
     }
 
     lmTileLayer = L.tileLayer(ESRI_TILES, {
+      subdomains: "abcd",
       maxZoom: 19,
+      detectRetina: true,
       errorTileUrl: BLANK_TILE,
-      attribution: '지도 &copy; Esri, HERE, Garmin, &copy; OpenStreetMap'
+      attribution: '&copy; CARTO &copy; OpenStreetMap'
     });
     lmTileLayer.on("tileload", function () { lmTilesOk++; });
     lmTileLayer.on("tileerror", function () {
