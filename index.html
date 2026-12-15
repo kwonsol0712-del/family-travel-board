@@ -144,8 +144,8 @@
   }
   .pin-group { cursor: pointer; }
   .pin-lbl-bg { fill: var(--surface); stroke-width: 1.5; }
-  .pin-lbl-txt { font-family: "Pretendard", sans-serif; font-size: 12.2px; font-weight: 800; fill: var(--ink); text-rendering: geometricPrecision; }
-  .pin-lbl-time { font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700; fill: var(--ink-muted); text-rendering: geometricPrecision; }
+  .pin-lbl-txt { font-family: "Pretendard", sans-serif; font-size: 11.5px; font-weight: 800; fill: var(--ink); }
+  .pin-lbl-time { font-family: "Pretendard", "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 700; fill: var(--ink-muted); }
 
   .map-detail-wrap { margin-top: 10px; }
   .detail-hint {
@@ -1888,13 +1888,14 @@ function renderMap() {
 
     const shortName = d.name === "비엔티안·방비엥" ? "비엔티안" : (d.name === "싼야(하이난)" ? "하이난" : d.name);
     const lbl = (fav ? "♥" : "") + shortName + " " + (mapMode === "time" ? getCityTime(d.tz) : getFlightShort(d));
-    const bw = Math.max(64, lbl.length * 7.6 + 10);
-    const [lx, ly] = findFreeBox(cx, cy, bw, 31, d.dx, d.dy);
-    placed.push({ x: lx - 3, y: ly - 3, w: bw + 6, h: 37 });
+    const estW = [...lbl].reduce((s, ch) => s + (/[가-힣]/.test(ch) ? 11.5 : 7), 0);
+    const bw = Math.max(70, Math.ceil(estW) + 16);
+    const [lx, ly] = findFreeBox(cx, cy, bw, 33, d.dx, d.dy);
+    placed.push({ x: lx - 3, y: ly - 3, w: bw + 6, h: 39 });
 
     // Leader line when label moved away from pin
     const nearestX = Math.max(lx, Math.min(cx, lx + bw));
-    const nearestY = Math.max(ly, Math.min(cy, ly + 31));
+    const nearestY = Math.max(ly, Math.min(cy, ly + 33));
     if (Math.hypot(nearestX - cx, nearestY - cy) > 10) {
       const leader = document.createElementNS("http://www.w3.org/2000/svg", "line");
       leader.setAttribute("x1", cx); leader.setAttribute("y1", cy);
@@ -1908,7 +1909,7 @@ function renderMap() {
 
     const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
     rect.setAttribute("x", lx); rect.setAttribute("y", ly);
-    rect.setAttribute("width", bw); rect.setAttribute("height", "31");
+    rect.setAttribute("width", bw); rect.setAttribute("height", "33");
     rect.setAttribute("rx", "6");
     rect.setAttribute("class", "pin-lbl-bg");
     rect.setAttribute("stroke", isSel ? "var(--accent)" : color);
@@ -1916,7 +1917,7 @@ function renderMap() {
     g.appendChild(rect);
 
     const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    txt.setAttribute("x", lx + bw / 2); txt.setAttribute("y", ly + 10);
+    txt.setAttribute("x", lx + bw / 2); txt.setAttribute("y", ly + 10.5);
     txt.setAttribute("dominant-baseline", "central");
     txt.setAttribute("text-anchor", "middle");
     txt.setAttribute("class", "pin-lbl-txt");
@@ -1936,7 +1937,7 @@ function renderMap() {
     }
 
     const wxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    wxt.setAttribute("x", lx + bw / 2); wxt.setAttribute("y", ly + 22.5);
+    wxt.setAttribute("x", lx + bw / 2); wxt.setAttribute("y", ly + 23.5);
     wxt.setAttribute("dominant-baseline", "central");
     wxt.setAttribute("text-anchor", "middle");
     wxt.setAttribute("class", "pin-lbl-time");
