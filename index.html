@@ -1548,8 +1548,21 @@ function getFlightShort(d) {
   const h = Math.floor(m / 60), r = m % 60;
   return r ? `${h}h${String(r).padStart(2, "0")}m` : `${h}h`;
 }
+function isDomestic(d) {
+  const o = getOrigin();
+  return o.id !== d.id && o.flag === d.flag;
+}
+function getFlightPrice(d) {
+  if (originId === "icn") return { min: d.minPrice, max: d.maxPrice, txt: d.priceTxt };
+  const m = getFlightMins(d);
+  const dom = isDomestic(d);
+  const min = dom ? Math.max(8, Math.round(m * 0.12)) : Math.max(15, Math.round(m * 0.125));
+  const max = Math.round(min * 1.45);
+  return { min, max, txt: `${min}~${max}만` };
+}
 function getFlightLabel(d) {
   if (originId === "icn") return d.directDays;
+  if (isDomestic(d)) return `🏠 국내 (${getOrigin().name} 출발)`;
   return `${getOrigin().name} 출발 예상`;
 }
 
@@ -1638,10 +1651,12 @@ function buildPassCard(d) {
   const wClass = d.water === "water" ? "b-water" : (d.water === "indoor" ? "b-indoor" : "b-tour");
   const card = document.createElement("article");
   card.className = "pass-card" + (fav ? " is-fav" : "");
+  const fp = getFlightPrice(d);
+  const domTag = isDomestic(d) ? ` · <span style="color:var(--teal);font-weight:800">🏠 국내</span>` : "";
   card.innerHTML = `
     <div class="pass-head">
       <div>
-        <div class="route-code">${getOrigin().code} ✈ ${d.code} · ${d.visa}${d.top10 ? ` · <span style="color:var(--gold);font-weight:800">🏆 한국인 인기 ${d.top10}위</span>` : ""}</div>
+        <div class="route-code">${getOrigin().code} ✈ ${d.code} · ${isDomestic(d) ? "국내선" : d.visa}${domTag}${d.top10 ? ` · <span style="color:var(--gold);font-weight:800">🏆 한국인 인기 ${d.top10}위</span>` : ""}</div>
         <h2 class="city-name">${d.flag} ${d.name}</h2>
       </div>
       <button class="fav-btn ${fav ? "active" : ""}" aria-label="찜하기">${fav ? "♥" : "♡"}</button>
@@ -1656,8 +1671,8 @@ function buildPassCard(d) {
     <div class="pass-body">
       <div class="metrics">
           <div>
-            <div class="metric-label">1인 왕복(1월 평균)</div>
-            <div class="metric-val">약 ${Math.round((d.minPrice + d.maxPrice)/2)}만 <span style="font-size:12px;color:var(--ink-muted);font-weight:600">(${d.priceTxt})</span></div>
+            <div class="metric-label">${originId === "icn" ? "1인 왕복(1월 평균)" : (isDomestic(d) ? "1인 왕복(국내 예상)" : "1인 왕복(예상)")}</div>
+            <div class="metric-val">약 ${Math.round((fp.min + fp.max)/2)}만 <span style="font-size:12px;color:var(--ink-muted);font-weight:600">(${fp.txt})</span></div>
           </div>
           <div>
             <div class="metric-label">1인 하루 식비</div>
@@ -1895,8 +1910,8 @@ function renderBoard() {
   const grid = document.getElementById("cardsGrid");
   grid.innerHTML = "";
   let list = DESTINATIONS.filter(d => matchFilter(d, activeFilter));
-  if (activeSort === "time") list = [...list].sort((a,b) => a.mins - b.mins);
-  if (activeSort === "price") list = [...list].sort((a,b) => a.minPrice - b.minPrice);
+  if (activeSort === "time") list = [...list].sort((a,b) => getFlightMins(a) - getFlightMins(b));
+  if (activeSort === "price") list = [...list].sort((a,b) => getFlightPrice(a).min - getFlightPrice(b).min);
   if (activeSort === "food") list = [...list].sort((a,b) => a.foodDay - b.foodDay);
 
   document.getElementById("countLabel").textContent = `표시 중 ${list.length}개 / 전체 ${DESTINATIONS.length}개`;
@@ -2024,7 +2039,8 @@ function syncHotelOptionLabels() {
 function calcCityNumbers(d, hotelTier, foodMode) {
   const pax = calcState.pax || 1;
   const rooms = Math.ceil(pax / 2);
-  const avgAir = Math.round(((d.minPrice + d.maxPrice) / 2) * pax);
+  const fp = getFlightPrice(d);
+  const avgAir = Math.round(((fp.min + fp.max) / 2) * pax);
   const hotelPerNight = (d.hotelTiers && d.hotelTiers[hotelTier]) || 20;
   const hotelTotal = hotelPerNight * rooms * calcState.nights;
   const days = calcState.nights + 1;
