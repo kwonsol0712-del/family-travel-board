@@ -1751,8 +1751,65 @@ function renderMap() {
   const [hx, hy] = proj(origin.lon, origin.lat);
   const list = DESTINATIONS.filter(d => matchFilter(d, mapFilter));
 
+  // Hub box & pin boxes for label collision avoidance
+  const hTxt = (originId === "icn" ? "✈️ 인천 " : "🛫 " + origin.name + " ") + getCityTime(origin.tz);
+  const hW = Math.max(96, hTxt.length * 8 + 18);
+  const placed = [
+    { x: hx - hW / 2 - 4, y: hy - 38, w: hW + 8, h: 28 },
+    { x: hx - 12, y: hy - 12, w: 24, h: 24 }
+  ];
+  const coordsMap = new Map();
   list.forEach(d => {
     const [cx, cy] = proj(d.lon, d.lat);
+    coordsMap.set(d.id, [cx, cy]);
+    placed.push({ x: cx - 9, y: cy - 9, w: 18, h: 18 });
+  });
+
+  function overlapArea(a, b) {
+    const ox = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+    const oy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    return ox * oy;
+  }
+
+  function findFreeBox(cx, cy, bw, bh, prefDx, prefDy) {
+    const clampX = x => Math.max(6, Math.min(1374 - bw, x));
+    const clampY = y => Math.max(6, Math.min(774 - bh, y));
+    const cands = [[clampX(cx + prefDx), clampY(cy + prefDy - 14)]];
+    const dirs = [
+      [1, -0.4], [-1, -0.4], [0, -1], [0, 1],
+      [0.85, 0.7], [-0.85, 0.7], [0.85, -0.9], [-0.85, -0.9],
+      [1, 0.15], [-1, 0.15], [0.4, -1], [-0.4, -1], [0.4, 1], [-0.4, 1]
+    ];
+    const radii = [16, 30, 48, 68, 92, 118];
+    for (const r of radii) {
+      for (const [ux, uy] of dirs) {
+        const ax = ux < -0.2 ? cx - bw - r * Math.abs(ux) : (ux > 0.2 ? cx + r * ux : cx - bw / 2 + r * ux * 0.5);
+        const ay = uy < -0.2 ? cy - bh - r * Math.abs(uy) * 0.75 : (uy > 0.2 ? cy + r * uy * 0.75 : cy - bh / 2);
+        cands.push([clampX(ax), clampY(ay)]);
+      }
+    }
+    let best = cands[0], bestScore = Infinity;
+    for (const [x, y] of cands) {
+      const box = { x: x - 3, y: y - 3, w: bw + 6, h: bh + 6 };
+      let ov = 0;
+      for (const p of placed) ov += overlapArea(box, p);
+      if (ov === 0) return [x, y];
+      const dist = Math.hypot((x + bw / 2) - cx, (y + bh / 2) - cy);
+      const score = ov * 100 + dist * 0.2;
+      if (score < bestScore) { bestScore = score; best = [x, y]; }
+    }
+    return best;
+  }
+
+  // Place selected & favorite cities first so their labels stay closest to pins
+  const ordered = [...list].sort((a, b) => {
+    const pa = (a.id === selectedMapId ? 2 : 0) + (isFav(a.id) ? 1 : 0);
+    const pb = (b.id === selectedMapId ? 2 : 0) + (isFav(b.id) ? 1 : 0);
+    return pb - pa;
+  });
+
+  ordered.forEach(d => {
+    const [cx, cy] = coordsMap.get(d.id);
     const isSel = d.id === selectedMapId;
     const fav = isFav(d.id);
     const color = d.water === "water" ? "var(--teal)" : (d.region === "jp" ? "var(--ink)" : "var(--accent)");
@@ -1814,8 +1871,22 @@ function renderMap() {
     const shortName = d.name === "비엔티안·방비엥" ? "비엔티안" : (d.name === "싼야(하이난)" ? "하이난" : d.name);
     const lbl = (fav ? "♥" : "") + shortName + " " + (mapMode === "time" ? getCityTime(d.tz) : getFlightShort(d));
     const bw = Math.max(64, lbl.length * 7.6 + 10);
-    const lx = cx + d.dx;
-    const ly = cy + d.dy - 14;
+    const [lx, ly] = findFreeBox(cx, cy, bw, 31, d.dx, d.dy);
+    placed.push({ x: lx - 3, y: ly - 3, w: bw + 6, h: 37 });
+
+    // Leader line when label moved away from pin
+    const nearestX = Math.max(lx, Math.min(cx, lx + bw));
+    const nearestY = Math.max(ly, Math.min(cy, ly + 31));
+    if (Math.hypot(nearestX - cx, nearestY - cy) > 10) {
+      const leader = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      leader.setAttribute("x1", cx); leader.setAttribute("y1", cy);
+      leader.setAttribute("x2", nearestX); leader.setAttribute("y2", nearestY);
+      leader.setAttribute("stroke", isSel ? "var(--accent)" : color);
+      leader.setAttribute("stroke-width", "1.1");
+      leader.setAttribute("stroke-opacity", "0.65");
+      leader.setAttribute("stroke-dasharray", "2.5 2");
+      g.appendChild(leader);
+    }
 
     const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
     rect.setAttribute("x", lx); rect.setAttribute("y", ly);
@@ -1879,8 +1950,6 @@ function renderMap() {
   hc.setAttribute("cx", hx); hc.setAttribute("cy", hy); hc.setAttribute("r", "8");
   hc.setAttribute("fill", "#14213D"); hc.setAttribute("stroke", "#FFFFFF"); hc.setAttribute("stroke-width", "2.5");
   hubLayer.appendChild(hc);
-  const hTxt = (originId === "icn" ? "✈️ 인천 " : "🛫 " + origin.name + " ") + getCityTime(origin.tz);
-  const hW = Math.max(96, hTxt.length * 8 + 18);
   const hBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
   hBg.setAttribute("x", hx - hW / 2); hBg.setAttribute("y", hy - 34);
   hBg.setAttribute("width", hW); hBg.setAttribute("height", "22"); hBg.setAttribute("rx", "8");
@@ -2939,19 +3008,20 @@ document.addEventListener("visibilitychange", async () => {
     if (lmLabelsOverride !== null) return lmLabelsOverride;
     return list.length <= 10;
   }
-  function lmCityIcon(d) {
+  function lmCityIcon(d, ox, oy) {
     const sel = d.id === selectedMapId;
     let inner;
     if (d.poke) inner = POKE_SVG;
     else if (d.panda) inner = PANDA_SVG;
     else inner = '<span style="font-size:14px;line-height:1">' + d.flag + "</span>";
-    const lbl = '<div class="lm-pin-lbl" style="margin-left:' + Math.round((d.dx || 0) * 0.6) +
-      "px;margin-top:" + Math.round((d.dy || 0) * 0.5) + 'px">' + (isFav(d.id) ? "♥ " : "") + lmShortName(d) +
+    const lx = typeof ox === "number" ? ox : (d.lon > 128 ? -88 : 27);
+    const ly = typeof oy === "number" ? oy : 4;
+    const lbl = '<div class="lm-pin-lbl" style="left:' + Math.round(lx) + "px;top:" + Math.round(ly) + 'px;right:auto;margin:0">' +
+      (isFav(d.id) ? "♥ " : "") + lmShortName(d) +
       "<small>" + lmLabelSub(d) + "</small></div>";
-    const flip = d.lon > 128 ? " flip" : "";
     return L.divIcon({
       className: "",
-      html: '<div class="lm-pin' + (sel ? " sel" : "") + flip + '"><div class="lm-pin-dot">' + inner + "</div>" + lbl + "</div>",
+      html: '<div class="lm-pin' + (sel ? " sel" : "") + '"><div class="lm-pin-dot">' + inner + "</div>" + lbl + "</div>",
       iconSize: [30, 30],
       iconAnchor: [15, 15]
     });
@@ -3057,6 +3127,9 @@ document.addEventListener("visibilitychange", async () => {
 
     lmArcLayer = L.layerGroup().addTo(lmMap);
     lmPinLayer = L.layerGroup().addTo(lmMap);
+    lmMap.on("zoomend", function () {
+      if (lmView === "leaflet") renderLeaflet();
+    });
 
     const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
     if (dark && dark.addEventListener) {
@@ -3089,10 +3162,58 @@ document.addEventListener("visibilitychange", async () => {
     const cnt = q1("#lmCount");
     if (cnt) cnt.textContent = list.length + "곳";
 
+    const origin = getOrigin();
+    const oPt = lmMap.latLngToLayerPoint([origin.lat, origin.lon]);
+    const lmPlaced = [
+      { x: oPt.x - 62, y: oPt.y - 36, w: 124, h: 30 },
+      { x: oPt.x - 14, y: oPt.y - 14, w: 28, h: 28 }
+    ];
+    const lmPts = new Map();
     list.forEach(function (d) {
+      const p = lmMap.latLngToLayerPoint([d.lat, d.lon]);
+      lmPts.set(d.id, p);
+      lmPlaced.push({ x: p.x - 14, y: p.y - 14, w: 28, h: 28 });
+    });
+    function lmOverlap(a, b) {
+      const ox = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+      const oy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+      return ox * oy;
+    }
+    function lmPlaceLbl(p, w, h, prefRight) {
+      const dirs = prefRight
+        ? [[24, -10], [-w - 8, -10], [-w / 2 + 14, -h - 14], [-w / 2 + 14, 24], [26, -h - 6], [26, 20], [-w - 10, -h - 6], [-w - 10, 20]]
+        : [[-w - 8, -10], [24, -10], [-w / 2 + 14, -h - 14], [-w / 2 + 14, 24], [-w - 10, -h - 6], [-w - 10, 20], [26, -h - 6], [26, 20]];
+      const mults = [1, 1.8, 2.7, 3.8];
+      let best = [dirs[0][0], dirs[0][1]], bestScore = Infinity;
+      for (let m = 0; m < mults.length; m++) {
+        const k = mults[m];
+        for (let i = 0; i < dirs.length; i++) {
+          const ox = dirs[i][0] * (m === 0 ? 1 : (dirs[i][0] < 0 ? 1 + (k - 1) * 0.45 : k));
+          const oy = dirs[i][1] * k;
+          const bx = p.x - 15 + ox;
+          const by = p.y - 15 + oy;
+          const box = { x: bx - 3, y: by - 3, w: w + 6, h: h + 6 };
+          let ov = 0;
+          for (let j = 0; j < lmPlaced.length; j++) ov += lmOverlap(box, lmPlaced[j]);
+          if (ov === 0) return [ox, oy, bx, by];
+          const dist = Math.hypot(ox, oy);
+          const sc = ov * 100 + dist * 0.25;
+          if (sc < bestScore) { bestScore = sc; best = [ox, oy, bx, by]; }
+        }
+      }
+      return best;
+    }
+
+    const lmOrdered = list.slice().sort(function (a, b) {
+      const pa = (a.id === selectedMapId ? 2 : 0) + (isFav(a.id) ? 1 : 0);
+      const pb = (b.id === selectedMapId ? 2 : 0) + (isFav(b.id) ? 1 : 0);
+      return pb - pa;
+    });
+
+    lmOrdered.forEach(function (d) {
       const sel = d.id === selectedMapId;
       const color = sel ? "#E05A47" : (d.region === "jp" ? "#0D9488" : d.region === "cn" ? "#D97706" : "#2563EB");
-      const line = L.polyline(arcLatLngs(ICN, [d.lat, d.lon]), {
+      const line = L.polyline(arcLatLngs([origin.lat, origin.lon], [d.lat, d.lon]), {
         color: color,
         weight: sel ? 3.2 : 1.2,
         opacity: sel ? 0.95 : 0.34,
@@ -3101,8 +3222,15 @@ document.addEventListener("visibilitychange", async () => {
       });
       lmArcLayer.addLayer(line);
 
+      const pt = lmPts.get(d.id);
+      const txtLen = lmShortName(d).length + lmLabelSub(d).length + (isFav(d.id) ? 2 : 0);
+      const lw = Math.max(66, txtLen * 10 + 18);
+      const lh = 22;
+      const pos = lmPlaceLbl(pt, lw, lh, d.lon <= 128);
+      lmPlaced.push({ x: pos[2] - 3, y: pos[3] - 3, w: lw + 6, h: lh + 6 });
+
       const mk = L.marker([d.lat, d.lon], {
-        icon: lmCityIcon(d), riseOnHover: true, zIndexOffset: sel ? 500 : 0, title: d.name
+        icon: lmCityIcon(d, pos[0], pos[1]), riseOnHover: true, zIndexOffset: sel ? 500 : 0, title: d.name
       });
       mk.on("click", function () {
         selectedMapId = d.id;
